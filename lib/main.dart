@@ -22,7 +22,7 @@ class PeakXApp extends StatelessWidget {
     final controller = Get.put(PeakXController());
 
     return Obx(
-      () => CupertinoApp(
+      () => GetCupertinoApp(
         title: 'PeakX Routine',
         debugShowCheckedModeBanner: false,
         theme: CupertinoThemeData(

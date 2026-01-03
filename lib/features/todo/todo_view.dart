@@ -312,11 +312,11 @@ class TodoView extends StatelessWidget {
   }
 
   void _showAddTodoSheet(BuildContext context) {
-    Get.bottomSheet(
-      const AddTodoSheet(),
-      isScrollControlled: true,
-      isDismissible: true,
+    showCupertinoSheet(
+      context: context,
+
       enableDrag: true,
+      builder: (context) => const AddTodoSheet(),
     );
   }
 }
