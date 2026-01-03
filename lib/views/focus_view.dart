@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 import 'dart:async';
 import 'dart:math';
 
+import 'package:peakx/controllers/controller.dart';
+import 'package:peakx/theme.dart';
+
 // -
 
 class FocusTimerView extends StatelessWidget {
