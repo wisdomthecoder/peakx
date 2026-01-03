@@ -6,6 +6,10 @@ import 'package:intl/intl.dart';
 import 'dart:async';
 import 'dart:math';
 
+import 'package:peakx/controllers/controller.dart';
+import 'package:peakx/views/focus_view.dart';
+import 'package:peakx/views/schedule_view.dart';
+
 // -
 // -------------------- UI --------------------
 
