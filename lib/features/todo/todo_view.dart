@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -19,134 +20,178 @@ class TodoView extends StatelessWidget {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Todos'),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Icon(CupertinoIcons.ellipsis_circle),
-              onPressed: () => _showOptionsMenu(context),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Icon(CupertinoIcons.add_circled),
-              onPressed: () => _showAddTodoSheet(context),
-            ),
-          ],
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          child: const Icon(CupertinoIcons.ellipsis_circle),
+          onPressed: () => _showOptionsMenu(context),
         ),
       ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            // Stats Bar
-            Obx(
-              () => Container(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildStatItem(
-                      'Active',
-                      controller.activeCount.toString(),
-                      CupertinoColors.systemBlue,
-                    ),
-                    _buildStatItem(
-                      'Completed',
-                      controller.completedCount.toString(),
-                      CupertinoColors.systemGreen,
-                    ),
-                    _buildStatItem(
-                      'Total',
-                      controller.todos.length.toString(),
-                      CupertinoColors.systemGrey,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Category Filter
-            SizedBox(
-              height: 50,
-              child: Obx(
-                () => ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: ['All', ...controller.categories].map((category) {
-                    final isSelected =
-                        controller.selectedCategory.value == category;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: CupertinoButton(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        color: isSelected
-                            ? CupertinoColors.activeBlue
-                            : CupertinoColors.systemGrey5,
-                        borderRadius: BorderRadius.circular(20),
-                        onPressed: () {
-                          controller.selectedCategory.value = category;
-                          HapticFeedback.selectionClick();
-                        },
-                        child: Text(
-                          category,
-                          style: TextStyle(
-                            color: isSelected
-                                ? CupertinoColors.white
-                                : CupertinoColors.black,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
-            // Todo List
-            Expanded(
-              child: Obx(() {
-                final todos = controller.filteredTodos;
-
-                if (todos.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // Stats Bar
+                Obx(
+                  () => Container(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        const Icon(
-                          CupertinoIcons.checkmark_circle,
-                          size: 64,
-                          color: CupertinoColors.systemGrey,
+                        _buildStatItem(
+                          'Active',
+                          controller.activeCount.toString(),
+                          CupertinoColors.systemBlue,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No todos yet',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: CupertinoDynamicColor.resolve(
-                              CupertinoColors.secondaryLabel,
-                              context,
-                            ),
-                          ),
+                        _buildStatItem(
+                          'Completed',
+                          controller.completedCount.toString(),
+                          CupertinoColors.systemGreen,
+                        ),
+                        _buildStatItem(
+                          'Total',
+                          controller.todos.length.toString(),
+                          CupertinoColors.systemGrey,
                         ),
                       ],
                     ),
-                  );
-                }
+                  ),
+                ),
+                // Category Filter
+                SizedBox(
+                  height: 50,
+                  child: Obx(
+                    () => ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: ['All', ...controller.categories].map((
+                        category,
+                      ) {
+                        final isSelected =
+                            controller.selectedCategory.value == category;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: CupertinoButton(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            color: isSelected
+                                ? CupertinoColors.activeBlue
+                                : CupertinoColors.systemGrey5,
+                            borderRadius: BorderRadius.circular(20),
+                            onPressed: () {
+                              controller.selectedCategory.value = category;
+                              HapticFeedback.selectionClick();
+                            },
+                            child: Text(
+                              category,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? CupertinoColors.white
+                                    : CupertinoColors.black,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+                // Todo List
+                Expanded(
+                  child: Obx(() {
+                    final todos = controller.filteredTodos;
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: todos.length,
-                  itemBuilder: (context, index) {
-                    final todo = todos[index];
-                    return TodoItemWidget(todo: todo);
-                  },
-                );
-              }),
+                    if (todos.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              CupertinoIcons.checkmark_circle,
+                              size: 64,
+                              color: CupertinoColors.systemGrey,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              controller.selectedCategory.value == 'All'
+                                  ? 'No todos yet'
+                                  : 'No todos in this category',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: CupertinoColors.systemGrey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Tap + to create one',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: CupertinoColors.systemGrey2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                      itemCount: todos.length,
+                      itemBuilder: (context, index) {
+                        final todo = todos[index];
+                        return TodoItemWidget(todo: todo);
+                      },
+                    );
+                  }),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          // Floating Action Button
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  _showAddTodoSheet(context);
+                },
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        CupertinoColors.activeBlue,
+                        CupertinoColors.systemIndigo,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: CupertinoColors.activeBlue.withOpacity(0.4),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.add,
+                    color: CupertinoColors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -267,7 +312,12 @@ class TodoView extends StatelessWidget {
   }
 
   void _showAddTodoSheet(BuildContext context) {
-    Get.bottomSheet(const AddTodoSheet(), isScrollControlled: true);
+    Get.bottomSheet(
+      const AddTodoSheet(),
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+    );
   }
 }
 
@@ -285,10 +335,15 @@ class TodoItemWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GestureDetector(
-        onTap: () => Get.bottomSheet(
-          EditTodoSheet(todo: todo),
-          isScrollControlled: true,
-        ),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          Get.bottomSheet(
+            EditTodoSheet(todo: todo),
+            isScrollControlled: true,
+            isDismissible: true,
+            enableDrag: true,
+          );
+        },
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -296,20 +351,30 @@ class TodoItemWidget extends StatelessWidget {
               CupertinoColors.secondarySystemBackground,
               context,
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: CupertinoDynamicColor.resolve(
+                CupertinoColors.separator,
+                context,
+              ).withOpacity(0.3),
+              width: 0.5,
+            ),
           ),
           child: Row(
             children: [
               GestureDetector(
                 onTap: () => controller.toggleTodo(todo.id),
-                child: Icon(
-                  todo.isCompleted
-                      ? CupertinoIcons.checkmark_circle_fill
-                      : CupertinoIcons.circle,
-                  size: 28,
-                  color: todo.isCompleted
-                      ? CupertinoColors.activeGreen
-                      : CupertinoColors.systemGrey,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    todo.isCompleted
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.circle,
+                    size: 28,
+                    color: todo.isCompleted
+                        ? CupertinoColors.activeGreen
+                        : CupertinoColors.systemGrey,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -321,9 +386,12 @@ class TodoItemWidget extends StatelessWidget {
                       todo.title,
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         decoration: todo.isCompleted
                             ? TextDecoration.lineThrough
+                            : null,
+                        color: todo.isCompleted
+                            ? CupertinoColors.systemGrey
                             : null,
                       ),
                     ),
@@ -342,18 +410,20 @@ class TodoItemWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    const SizedBox(height: 4),
-                    Row(
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         if (todo.priority > 0)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
-                              vertical: 2,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: _getPriorityColor(todo.priority),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               _getPriorityText(todo.priority),
@@ -364,54 +434,80 @@ class TodoItemWidget extends StatelessWidget {
                               ),
                             ),
                           ),
-                        if (todo.priority > 0) const SizedBox(width: 8),
-                        Text(
-                          todo.category,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: CupertinoDynamicColor.resolve(
-                              CupertinoColors.secondaryLabel,
-                              context,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: CupertinoColors.systemGrey5,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            todo.category,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                        if (todo.dueDate != null) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            CupertinoIcons.calendar,
-                            size: 12,
-                            color: CupertinoDynamicColor.resolve(
-                              CupertinoColors.secondaryLabel,
-                              context,
+                        if (todo.dueDate != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _isOverdue(todo.dueDate!)
+                                  ? CupertinoColors.systemRed.withOpacity(0.1)
+                                  : CupertinoColors.systemGrey6,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.calendar,
+                                  size: 11,
+                                  color: _isOverdue(todo.dueDate!)
+                                      ? CupertinoColors.systemRed
+                                      : CupertinoColors.systemGrey,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  DateFormat('MMM d').format(todo.dueDate!),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: _isOverdue(todo.dueDate!)
+                                        ? CupertinoColors.systemRed
+                                        : null,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            DateFormat('MMM d').format(todo.dueDate!),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: CupertinoDynamicColor.resolve(
-                                CupertinoColors.secondaryLabel,
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               const Icon(
                 CupertinoIcons.chevron_right,
                 size: 16,
-                color: CupertinoColors.systemGrey,
+                color: CupertinoColors.systemGrey3,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  bool _isOverdue(DateTime dueDate) {
+    return dueDate.isBefore(DateTime.now()) &&
+        !DateUtils.isSameDay(dueDate, DateTime.now());
   }
 
   Color _getPriorityColor(int priority) {
