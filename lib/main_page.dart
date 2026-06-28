@@ -37,6 +37,10 @@ class MainPage extends StatelessWidget {
             label: 'Todo',
           ),
           BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.money_dollar_circle),
+            label: 'Finance',
+          ), // NEW
+          BottomNavigationBarItem(
             icon: Icon(CupertinoIcons.settings),
             activeIcon: Icon(CupertinoIcons.settings),
             label: 'Settings',
